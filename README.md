@@ -14,7 +14,7 @@ without handing your viewing history to anyone.
 
 [Quick start](#-quick-start-docker) · [Features](#-features) · [Screenshots](#-screenshots) · [Apple apps](#-apple-tv-iphone-and-ipad) · [Configuration](#%EF%B8%8F-configuration) · [Exposing Vidi](#-exposing-vidi-safely) · [Development](#%EF%B8%8F-development)
 
-<img src="docs/screenshots/web-library.webp" alt="Vidi in a browser: the library with a Watch next shelf of posters above the title index filters" width="900">
+<img src="docs/screenshots/web-library.webp" alt="Vidi in a browser: the library with a Watch next shelf of ten posters above the title index, its filters folded behind a Filters button" width="900">
 
 </div>
 
