@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t vidi .
+      - name: Upgrade over a library owned by root, as older images left it
+        run: |
+          mkdir data posters
+          echo poster | sudo tee posters/item-1-lg.jpg >/dev/null
+          sudo chown -R root:root data posters
+          docker run -d --name vidi -p 127.0.0.1:8794:8794 \
+            -v "$PWD/data:/app/data" -v "$PWD/posters:/app/posters" vidi
+          for i in $(seq 30); do curl -fsS http://localhost:8794/api/version && break; sleep 1; done
+          curl -fsS http://localhost:8794/api/items >/dev/null
+          test "$(docker exec vidi stat -c %U /proc/1)" = vidi
+          test "$(stat -c %u data/movies.db)" = 1000
+          test "$(stat -c %u posters/item-1-lg.jpg)" = 1000
+      - name: Container log
+        if: always()
+        run: docker logs vidi || true

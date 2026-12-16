@@ -1,0 +1,15 @@
+services:
+  vidi:
+    build: .
+    image: vidi:local
+    container_name: vidi
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Loopback only by default: Vidi has no built-in login.
+      # Use "8794:8794" to reach it from other devices on a trusted LAN,
+      # or put it behind a reverse proxy (see README → Exposing Vidi).
+      - "127.0.0.1:8794:8794"
+    volumes:
+      - ./data:/app/data        # movies.db (your library)
+      - ./posters:/app/posters  # custom poster uploads

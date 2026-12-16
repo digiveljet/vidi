@@ -1,0 +1,20 @@
+# Keep personal data, build output and local tooling out of the build context.
+# .git stays in: the Dockerfile reads the release tag from it, then discards it.
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.db.*
+data/
+posters/
+playwright/
+.hermes/
+.impeccable/
+vidi-server
+vidi-sso.json
+frontend/node_modules
+frontend/dist
+static/assets
+.github
+apple/

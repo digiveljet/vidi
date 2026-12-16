@@ -1,0 +1,60 @@
+name: Release
+
+# After CI passes on main, tag the commit with the next year.month.N version
+# and publish a GitHub release with generated notes. N restarts at 1 each month
+# (UTC). Pushes that only touch documentation are skipped; run this workflow by
+# hand from the Actions tab to release one anyway.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One release at a time, so two quick pushes can't claim the same number.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Tag and publish the next version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+
+          if existing=$(git tag --points-at "$sha" | grep -E '^[0-9]{4}\.[0-9]+\.[0-9]+$' | head -1) && [ -n "$existing" ]; then
+            echo "Already released as $existing."
+            exit 0
+          fi
+
+          last=$(git describe --tags --abbrev=0 --match '[0-9][0-9][0-9][0-9].*' "$sha" 2>/dev/null || true)
+          if [ -n "$last" ] && [ "$MANUAL" != true ] &&
+             git diff --quiet "$last" "$sha" -- . ':(exclude)docs' ':(exclude)*.md'; then
+            echo "Only documentation changed since $last; not releasing."
+            exit 0
+          fi
+
+          month="$(date -u +%Y).$(date -u +%-m)"
+          n=$(git tag --list "$month.*" | cut -d. -f3 | grep -E '^[0-9]+$' | sort -n | tail -1 || true)
+          version="$month.$(( ${n:-0} + 1 ))"
+
+          gh release create "$version" --target "$sha" --title "$version" --generate-notes
+          echo "Released **$version** ($sha)" >> "$GITHUB_STEP_SUMMARY"

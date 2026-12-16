@@ -1,0 +1,32 @@
+# Compiled binaries
+/vidi
+/vidi-new
+/vidi-server
+
+# Personal data: the database and custom posters (see README → Backups)
+*.db
+*.db-*
+*.db.*
+data/
+posters/
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+vidi-sso.json
+
+# Build output (frontend/dist is ignored in frontend/.gitignore)
+static/
+
+# Local tooling and verification artifacts
+.hermes/
+.impeccable/
+skills/
+skills-lock.json
+playwright/
+.DS_Store
+
+# Xcode per-user state (window layout, scheme order)
+xcuserdata/
