@@ -29,9 +29,20 @@
       <section class="filter-panel" aria-labelledby="library-index-title">
         <div class="filter-summary">
           <div><h2 id="library-index-title">Title index</h2><p>{{ librarySummary }}</p></div>
-          <button type="button" class="filter-toggle sm:hidden" @click="filtersExpanded = !filtersExpanded" :aria-expanded="filtersExpanded">Filters<span v-if="activeFilterCount"> · {{ activeFilterCount }}</span></button>
+          <div class="filter-summary-actions">
+            <div class="select-wrap">
+              <select v-model="sortBy" class="square-select" @change="fetchItems" aria-label="Sort order">
+                <option value="date_added">Recently added</option><option value="title">Title</option><option value="year">Year</option><option value="imdb_rating">IMDb rating</option><option value="release_date">Upcoming</option>
+              </select>
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <button type="button" class="filter-toggle" aria-controls="library-filters" :aria-expanded="filtersExpanded" @click="filtersExpanded = !filtersExpanded">
+              Filters<span v-if="activeFilterCount" class="filter-count">{{ activeFilterCount }}</span>
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true" :class="{ 'is-open': filtersExpanded }"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
         </div>
-        <div :class="filtersExpanded ? 'block' : 'hidden'" class="filter-body sm:block">
+        <div v-show="filtersExpanded" id="library-filters" class="filter-body">
           <div class="filter-groups">
             <div class="filter-group">
               <span class="filter-label">View</span>
@@ -58,14 +69,8 @@
               <p :id="source.key + '-range-help'" class="rating-help">Drag either end to filter. Full range includes unrated titles.</p>
             </fieldset>
           </div>
-          <div class="filter-footer">
-            <button v-if="activeFilterCount" type="button" class="text-action" @click="clearAll">Clear filters</button><span v-else></span>
-            <div class="select-wrap">
-              <select v-model="sortBy" class="square-select" @change="fetchItems" aria-label="Sort order">
-                <option value="date_added">Recently added</option><option value="title">Title</option><option value="year">Year</option><option value="imdb_rating">IMDb rating</option><option value="release_date">Upcoming</option>
-              </select>
-              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-            </div>
+          <div v-if="activeFilterCount" class="filter-footer">
+            <button type="button" class="text-action" @click="clearAll">Clear filters</button>
           </div>
         </div>
       </section>
