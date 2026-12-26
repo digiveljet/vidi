@@ -21,6 +21,7 @@
 		A1000015 /* SharedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000015; };
 		A1000016 /* archivo-variable.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = B1000016; };
 		A1000017 /* archivo-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = B1000017; };
+		A1000018 /* AddTitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000018; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +41,7 @@
 		B1000015 /* SharedViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedViews.swift; sourceTree = "<group>"; };
 		B1000016 /* archivo-variable.woff2 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Fonts/archivo-variable.woff2; sourceTree = "<group>"; };
 		B1000017 /* archivo-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Fonts/archivo-OFL.txt; sourceTree = "<group>"; };
+		B1000018 /* AddTitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTitleView.swift; sourceTree = "<group>"; };
 		C1000001 /* Vidi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Vidi.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -49,7 +51,7 @@
 
 /* Begin PBXGroup section */
 		D1000001 = {isa = PBXGroup; children = (D1000002, D1000004, D1000003); sourceTree = "<group>"; };
-		D1000002 /* Vidi */ = {isa = PBXGroup; children = (B1000001, B1000002, B1000005, B1000006, B1000009, B1000004, B1000003, B1000007, B1000008); path = Vidi; sourceTree = "<group>"; };
+		D1000002 /* Vidi */ = {isa = PBXGroup; children = (B1000001, B1000002, B1000005, B1000018, B1000006, B1000009, B1000004, B1000003, B1000007, B1000008); path = Vidi; sourceTree = "<group>"; };
 		D1000004 /* AppleShared */ = {isa = PBXGroup; children = (B1000011, B1000012, B1000013, B1000014, B1000015, B1000016, B1000017); name = AppleShared; path = ../AppleShared; sourceTree = "<group>"; };
 		D1000003 /* Products */ = {isa = PBXGroup; children = (C1000001); name = Products; sourceTree = "<group>"; };
 /* End PBXGroup section */
@@ -67,7 +69,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		E1000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A1000001, A1000002, A1000003, A1000004, A1000005, A1000006, A1000008, A1000011, A1000012, A1000013, A1000014, A1000015); runOnlyForDeploymentPostprocessing = 0; };
+		E1000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A1000018, A1000001, A1000002, A1000003, A1000004, A1000005, A1000006, A1000008, A1000011, A1000012, A1000013, A1000014, A1000015); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */

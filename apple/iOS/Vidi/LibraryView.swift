@@ -5,6 +5,7 @@ struct LibraryView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     let openSettings: () -> Void
     @State private var path = LibraryView.initialPath
+    @State private var addingTitle = AddTitleView.opensAtLaunch
 
     /// Debug builds accept `-vidiOpenItem <id>` to open a title page, and `-vidiOpenPerson <name>`
     /// a person page, on launch (for checking layouts).
@@ -42,6 +43,7 @@ struct LibraryView: View {
             .navigationDestination(for: Int.self) { DetailView(id: $0) }
             .navigationDestination(for: PersonRoute.self) { PersonView(route: $0) }
         }
+        .sheet(isPresented: $addingTitle) { AddTitleView().presentationBackground(Vidi.panel) }
     }
 
     private var library: some View {
@@ -55,8 +57,10 @@ struct LibraryView: View {
                     titleIndex
                     PosterGrid(items: model.filteredItems).gutter().id("grid")
                 }
-                .padding(.bottom, 40)
+                // Room to scroll the last row clear of the add button.
+                .padding(.bottom, 96)
             }
+            .overlay(alignment: .bottomTrailing) { addButton }
             // An unstructured task: the refresh must not be cancelled when the list
             // re-renders mid-request, which made pull to refresh silently do nothing.
             .refreshable { await Task { await model.load(quietly: true) }.value }
@@ -69,6 +73,22 @@ struct LibraryView: View {
             }
             #endif
         }
+    }
+
+    /// The web's mobile Add title button (DESIGN.md "Fab").
+    private var addButton: some View {
+        Button { addingTitle = true } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(Vidi.ground)
+                .frame(width: 56, height: 56)
+                .background(Vidi.ink, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+        .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
+        .shadow(color: .black.opacity(0.35), radius: 15, y: 14)
+        .padding(16)
+        .accessibilityLabel("Add title")
     }
 
     /// As on the web: a panel with a grid of compact poster cards, newest first.

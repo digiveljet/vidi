@@ -142,3 +142,29 @@ struct ProviderChip: View {
         .hairline(12, color: quiet ? Vidi.lineStrong : Vidi.line)
     }
 }
+
+// MARK: - Toast
+
+/// A short confirmation, dropped from the top like a system banner so it never hides the tab bar.
+struct ToastBanner: View {
+    let message: String
+
+    var body: some View {
+        Text(message)
+            .font(VidiFont.control)
+            .foregroundStyle(Vidi.ink)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .background(Vidi.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .hairline(16)
+            // A window above the page: the one place shadows belong.
+            .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+            .shadow(color: .black.opacity(0.45), radius: 30, y: 14)
+            .padding(.horizontal, 24)
+            .padding(.top, 6)
+            .transition(.move(edge: .top).combined(with: .opacity))
+            .accessibilityAddTraits(.updatesFrequently)
+            .allowsHitTesting(false)
+    }
+}

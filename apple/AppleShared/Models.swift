@@ -283,6 +283,45 @@ struct SimilarTitle: Decodable, Identifiable, Hashable {
     }
 }
 
+/// A film or series found on OMDb when adding a title. Search results carry only the first five fields.
+struct OMDbTitle: Decodable, Identifiable, Hashable {
+    let imdbID: String
+    let title: String
+    let year: String?
+    let type: String?
+    let poster: String?
+    let runtime: String?
+    let genre: String?
+    let plot: String?
+    let director: String?
+    let actors: String?
+    let imdbRating: String?
+    var id: String { imdbID }
+
+    enum CodingKeys: String, CodingKey {
+        case imdbID, imdbRating
+        case title = "Title", year = "Year", type = "Type", poster = "Poster", runtime = "Runtime"
+        case genre = "Genre", plot = "Plot", director = "Director", actors = "Actors"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        imdbID = try c.decode(String.self, forKey: .imdbID)
+        title = try c.decode(String.self, forKey: .title)
+        year = c.text(.year)
+        type = c.text(.type)
+        poster = c.text(.poster)
+        runtime = c.text(.runtime)
+        genre = c.text(.genre)
+        plot = c.text(.plot)
+        director = c.text(.director)
+        actors = c.text(.actors)
+        imdbRating = c.text(.imdbRating)
+    }
+
+    var kindLabel: String { type == "series" ? "TV series" : "Movie" }
+}
+
 /// A person named on a title page or preview. `id` is TMDB's; without it the server looks the name up.
 struct CreditPerson: Decodable, Hashable {
     let id: Int?
@@ -493,6 +532,22 @@ struct VidiAPI {
     func item(_ id: Int) async throws -> VidiItem { try await get(VidiItem.self, "api/items/\(id)") }
 
     func update(_ id: Int, _ fields: [String: Any]) async throws { try await send("PATCH", "api/items/\(id)", json: fields) }
+
+    /// Films and series to add, newest first.
+    func searchTitles(_ query: String) async throws -> [OMDbTitle] {
+        struct Response: Decodable { let Search: [OMDbTitle] }
+        // The keyboard types curly quotes; OMDb's titles use straight ones.
+        let query = query.replacing(/[‘’]/, with: "'").replacing(/[“”]/, with: "\"")
+        let found = try await get(Response.self, "api/search", query: [URLQueryItem(name: "q", value: query)]).Search
+        // OMDb can repeat a title across its result pages.
+        var seen = Set<String>()
+        return found.filter { seen.insert($0.imdbID).inserted }
+            .sorted { Int($0.year?.prefix(4) ?? "") ?? 0 > Int($1.year?.prefix(4) ?? "") ?? 0 }
+    }
+
+    func titleDetails(imdbID: String) async throws -> OMDbTitle {
+        try await get(OMDbTitle.self, "api/search-preview", query: [URLQueryItem(name: "imdb_id", value: imdbID)])
+    }
 
     /// Adds a title by IMDb ID; returns the new library id.
     func add(imdbID: String) async throws -> Int? {

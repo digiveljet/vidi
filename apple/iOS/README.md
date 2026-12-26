@@ -7,6 +7,7 @@ Styled after the web app and DESIGN.md's mobile rules: the night ladder, Archivo
 ## What works
 
 - **Library:** Watch next rail (poster, title, meta, Finnish streaming logos), title index filter pills and the poster grid with Vidi's artwork tags (Movie/TV, Coming, Watch next, status, rating) and IMDb/RT/MC scores. Two columns on iPhone, four to six on iPad. Pull to refresh.
+- **Add title:** the plus button at the bottom right of the library, as on the web. Search movies and TV shows by name, open a result to read about it, and choose Add to library. Titles you already have are marked In library.
 - **Title page:** poster beside the title, meta and scores; Trailer (plays inside Vidi, no YouTube app needed), Watch next and My rating; plot and credits; My Vidi status (2×2 on iPhone) and **notes you can edit**; Episodes for series (seasons, progress line, tap an episode to mark it seen, mark a whole season; a series becomes Watched when every episode is seen); Where to watch (stream/borrow, rent, other countries via VPN); More like this, which opens a preview sheet with Add to library.
 - **Touch and hold** a poster or Watch next card to mark it watched or change Watch next.
 - **Search** across titles, genres, directors and actors.
@@ -21,7 +22,7 @@ apple/iOS/run-simulator.sh
 
 Builds the app, boots the newest iPhone Pro simulator, installs and launches Vidi against the server remembered by `apple/tvOS/run-simulator.sh` (`~/.config/vidi/tvos-server`), or asks for one. It asks for a device token only when the server uses sign-in and no working token is saved in your login Keychain (it reuses the Apple TV simulator's token if there is one). Options: `--server <address>`, `--reset-token`, `VIDI_SERVER=…` for one run, `VIDI_SIM_DEVICE="iPad Pro 13-inch (M5)"` for another simulator, and `-- <args>` to pass launch arguments.
 
-Debug builds accept `-vidiInitialTab search|settings`, `-vidiOpenItem <id>`, `-vidiScrollTo grid|episodes|watch|similar`, `-vidiOpenPreview YES`, `-vidiPlayTrailer YES` and `-vidiSearch <text>` for checking layouts from the command line, for example `apple/iOS/run-simulator.sh -- -vidiOpenItem 12 -vidiScrollTo episodes`.
+Debug builds accept `-vidiInitialTab search|settings`, `-vidiOpenItem <id>`, `-vidiScrollTo grid|episodes|watch|similar`, `-vidiOpenPreview YES`, `-vidiPlayTrailer YES` `-vidiSearch <text>` and `-vidiAddTitle <text>` for checking layouts from the command line, for example `apple/iOS/run-simulator.sh -- -vidiOpenItem 12 -vidiScrollTo episodes`.
 
 Build manually with an ad-hoc signature (`CODE_SIGN_IDENTITY=-`): an unsigned build has no application identifier, so the Keychain rejects it (OSStatus -34018).
 
