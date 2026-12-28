@@ -93,7 +93,7 @@ Set `VIDI_DIR=/some/folder` before `bash` to install somewhere else. To read the
 
 | Service | What Vidi uses it for | Where to get it |
 |---|---|---|
-| **TMDB** | Streaming availability, trailers, episodes, Discover, cast, posters | Create an account, then go to **Settings → API** and request a key (choose *Developer*, personal use). Copy the **API Read Access Token**, the long one starting with `eyJ`, **not** the short "API Key". → [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) |
+| **TMDB** | Search, streaming availability, trailers, episodes, Discover, cast, posters | Create an account, then go to **Settings → API** and request a key (choose *Developer*, personal use). Copy the **API Read Access Token**, the long one starting with `eyJ`, **not** the short "API Key". → [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) |
 | **OMDb** | Search, adding titles, IMDb and Metacritic ratings | Request a free key and click the activation link in the email. → [omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx) |
 | **MDBList** *(optional)* | Rotten Tomatoes critic and audience scores, Letterboxd and Trakt ratings | Sign in, then open **Preferences** and generate an API key. Without it, Vidi works but shows no Rotten Tomatoes scores. → [mdblist.com/preferences](https://mdblist.com/preferences/) |
 
@@ -349,6 +349,7 @@ cd frontend && bun run test
 │   ├── refresh.go         # Nightly refresh job
 │   ├── notifications.go   # Updates feed
 │   ├── omdb.go · tmdb.go  # API clients
+│   ├── search.go          # Search for titles to add: OMDb and TMDB, ranked by similarity
 │   ├── mdblist.go         # RT, Letterboxd and Trakt ratings from MDBList
 │   ├── rating_filters.go  # Rating range filtering
 │   ├── poster_audit.go    # Detect and repair broken poster URLs
@@ -395,7 +396,7 @@ The UI is a thin client over a small JSON API, which makes it easy to script aga
 | `GET` | `/api/items/{id}/providers?country=FI` | Where to watch |
 | `GET` | `/api/items/{id}/trailer` · `/similar` | Trailer key · recommendations |
 | `POST` | `/api/items/{id}/poster` | Upload a custom poster (multipart field `poster`): JPEG or PNG, up to 20 MB and 8192 pixels on its longest side |
-| `GET` | `/api/search?q=…` | Search OMDb (a trailing four-digit year narrows results) |
+| `GET` | `/api/search?q=…` | Search OMDb and TMDB for titles to add, closest match first, with misspellings allowed (a trailing four-digit year narrows results) |
 | `GET` | `/api/stats` | Library counts and average rating |
 | `GET` | `/api/version` | The running version, e.g. `{"version":"2026.12.1"}` |
 | `GET` `POST` `PATCH` | `/api/episodes/{id}/…` | Seasons, fetching a season from TMDB, watched toggles |
@@ -415,7 +416,7 @@ curl -s -X PATCH localhost:8794/api/items/$id -d '{"status":"watched","personal_
 
 | Symptom | Likely cause |
 |---|---|
-| Search returns nothing, or *Couldn't add that title* | `OMDB_API_KEY` is missing, not activated (check the email link), or over its daily limit. `curl localhost:8794/api/key-status` shows whether a key is set. |
+| Search finds less than it should, or *Couldn't add that title* | `OMDB_API_KEY` or `TMDB_READ_TOKEN` is missing or wrong, or OMDb's key is not activated (check the email link) or over its daily limit. `curl localhost:8794/api/key-status` shows whether a key is set. |
 | No Rotten Tomatoes, Letterboxd or Trakt ratings | `MDBLIST_API_KEY` isn't set. OMDb no longer returns Rotten Tomatoes scores. With a key, scores fill in shortly after Vidi starts; **Settings** can re-check titles that still lack one. |
 | Discover says *Nothing found*; no trailers or streaming info | `TMDB_READ_TOKEN` is missing or wrong. You need the long **Read Access Token**, not the short v3 API key. |
 | Page loads from another device but shows nothing / connection refused | Vidi listens on loopback by default. See [Exposing Vidi safely](#-exposing-vidi-safely). |

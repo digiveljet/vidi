@@ -110,13 +110,13 @@ func main() {
 			jsonErr(w, 400, "IMDb ID required")
 			return
 		}
-		data, err := omdbGet(id, "", "")
-		if err != nil {
-			jsonErr(w, 502, "Could not load preview")
+		data, err := titleData(id, "", "")
+		if errors.Is(err, errTitleNotFound) {
+			jsonErr(w, 404, "Title not found")
 			return
 		}
-		if str(data["Response"]) == "False" {
-			jsonErr(w, 404, "Title not found")
+		if err != nil {
+			jsonErr(w, 502, "Could not load preview")
 			return
 		}
 		jsonResp(w, data)

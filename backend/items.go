@@ -148,9 +148,13 @@ func addItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data, err := omdbGet(body.ImdbID, body.Title, body.Year)
-	if err != nil || data["Response"] == "False" {
+	data, err := titleData(body.ImdbID, body.Title, body.Year)
+	if errors.Is(err, errTitleNotFound) {
 		jsonErr(w, 404, "not found")
+		return
+	}
+	if err != nil {
+		jsonErr(w, 502, "Could not reach OMDb")
 		return
 	}
 
@@ -678,62 +682,6 @@ func handleTMDBPreview(w http.ResponseWriter, r *http.Request) {
 		out["poster"] = "https://image.tmdb.org/t/p/w500" + poster
 	}
 	jsonResp(w, out)
-}
-
-func handleSearch(w http.ResponseWriter, r *http.Request) {
-	q := r.URL.Query().Get("q")
-
-	// Extract year if last word is 4 digits (e.g. "rooster 2026")
-	year := ""
-	parts := strings.Fields(q)
-	if len(parts) > 1 {
-		last := parts[len(parts)-1]
-		if len(last) == 4 && last[0] >= '1' && last[0] <= '2' {
-			allDigits := true
-			for _, c := range last {
-				if c < '0' || c > '9' {
-					allDigits = false
-				}
-			}
-			if allDigits {
-				year = last
-				q = strings.Join(parts[:len(parts)-1], " ")
-			}
-		}
-	}
-
-	type omdbResp struct {
-		Search       []map[string]any `json:"Search"`
-		TotalResults string           `json:"totalResults"`
-		Response     string           `json:"Response"`
-	}
-
-	fetchPage := func(page string) []map[string]any {
-		var result omdbResp
-		params := map[string]string{"apikey": omdbKey, "s": q, "page": page}
-		if year != "" {
-			params["y"] = year
-		}
-		omdbFetch(params, &result)
-		if result.Response == "True" {
-			return result.Search
-		}
-		return nil
-	}
-
-	// Fetch pages 1 and 2 in parallel
-	ch1 := make(chan []map[string]any, 1)
-	ch2 := make(chan []map[string]any, 1)
-	go func() { ch1 <- fetchPage("1") }()
-	go func() { ch2 <- fetchPage("2") }()
-
-	p1, p2 := <-ch1, <-ch2
-	combined := append(p1, p2...)
-	if combined == nil {
-		combined = []map[string]any{}
-	}
-
-	jsonResp(w, map[string]any{"Search": combined, "Response": "True"})
 }
 
 func handleStats(w http.ResponseWriter, r *http.Request) {

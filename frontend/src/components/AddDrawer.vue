@@ -147,8 +147,13 @@
           </button>
         </div>
 
+        <div v-else-if="searchError" class="flex flex-col items-center justify-center h-48 px-8 text-center gap-3" role="alert">
+          <p class="text-sm font-medium" style="color: var(--muted)">{{ searchError }}</p>
+          <button type="button" class="secondary-action btn-sm" @click="retrySearch">Try again</button>
+        </div>
+
         <!-- No results -->
-        <div v-else-if="query.length >= 2 && !searching" class="flex flex-col items-center justify-center h-48 px-8 text-center">
+        <div v-else-if="query.trim().length >= 2 && !searching" class="flex flex-col items-center justify-center h-48 px-8 text-center">
           <svg class="w-9 h-9 mb-3" fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24" style="color: var(--quiet)" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
           </svg>
@@ -201,6 +206,8 @@ const searching = ref(false)
 const adding = ref('')
 const lastAdded = ref('')
 const error = ref('')
+const searchError = ref('')
+let searchRequest = 0
 const selected = ref(-1)
 const existingIds = ref(new Set())
 const preview = ref(null)
@@ -237,6 +244,10 @@ onMounted(async () => {
 function clear() {
   preview.value = null
   ++previewRequest
+  ++searchRequest
+  clearTimeout(timer)
+  searching.value = false
+  searchError.value = ''
   query.value = ''
   results.value = []
   selected.value = -1
@@ -250,21 +261,34 @@ function onInput() {
   clearTimeout(timer)
   selected.value = -1
   error.value = ''
-  if (query.value.length < 2) { results.value = []; searching.value = false; return }
+  searchError.value = ''
+  ++searchRequest
+  if (query.value.trim().length < 2) { results.value = []; searching.value = false; return }
   searching.value = true
   timer = setTimeout(doSearch, 350)
 }
 
 async function doSearch() {
+  const request = ++searchRequest
+  let found = []
+  let failure = ''
   try {
     const r = await fetch('/api/search?q=' + encodeURIComponent(query.value))
-    const d = await r.json()
-    results.value = (d.Search || []).sort((a, b) => parseInt(b.Year) - parseInt(a.Year))
+    if (!r.ok) throw new Error()
+    found = (await r.json()).Search || []
   } catch {
-    results.value = []
-  } finally {
-    searching.value = false
+    failure = 'Search failed. Check Vidi’s internet connection and API keys.'
   }
+  if (request !== searchRequest) return
+  results.value = found
+  searchError.value = failure
+  searching.value = false
+}
+
+function retrySearch() {
+  searchError.value = ''
+  searching.value = true
+  doSearch()
 }
 
 function moveSelection(dir) {

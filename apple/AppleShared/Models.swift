@@ -533,16 +533,15 @@ struct VidiAPI {
 
     func update(_ id: Int, _ fields: [String: Any]) async throws { try await send("PATCH", "api/items/\(id)", json: fields) }
 
-    /// Films and series to add, newest first.
+    /// Films and series to add, closest match first.
     func searchTitles(_ query: String) async throws -> [OMDbTitle] {
         struct Response: Decodable { let Search: [OMDbTitle] }
         // The keyboard types curly quotes; OMDb's titles use straight ones.
         let query = query.replacing(/[‘’]/, with: "'").replacing(/[“”]/, with: "\"")
         let found = try await get(Response.self, "api/search", query: [URLQueryItem(name: "q", value: query)]).Search
-        // OMDb can repeat a title across its result pages.
+        // Older servers can repeat a title.
         var seen = Set<String>()
         return found.filter { seen.insert($0.imdbID).inserted }
-            .sorted { Int($0.year?.prefix(4) ?? "") ?? 0 > Int($1.year?.prefix(4) ?? "") ?? 0 }
     }
 
     func titleDetails(imdbID: String) async throws -> OMDbTitle {
